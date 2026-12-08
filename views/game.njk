@@ -1,0 +1,93 @@
+<!-- contains game page -->
+
+{% extends "base.njk" %}
+
+{% block title %}Cheyauna's Cozy Corner{% endblock %}
+
+{% block content %}
+
+<div class = "header">
+    <h1 class = "CC">cozy corner</h1>
+
+    <!-- logic control if statement -->
+    {% if playerName %}
+        <p id = "welcome">welcome back, {{ playerName }}!</p>
+    {% else %}
+        <p id = "welcome">welcome to cheyauna's cozy corner</p>
+    {% endif %}
+</div>
+
+<form id = "player-form">
+    <div class = "form-group">
+        <label for = "player-name">player name:</label>
+
+        <input
+            type = "text"
+            id = "player-name"
+            name = "name"
+            placeholder = "enter your name"
+            required
+        >
+    </div>
+
+    <div class = "form-group">
+        <label for = "starting-collection">
+            choose your starting collection:
+        </label>
+
+        <div class = "collection-row">
+            <select id = "starting-collection" name = "collection" required>
+                <option value = "">choose a collection</option>
+
+                <!-- logic control - for loop -->
+                {% for collection in collections %}
+                    <option value = "{{ collection }}">
+                        {{ collection }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type = "submit">
+                <span class = "button-heart">♡</span>
+                <span>start game</span>
+                <span class = "button-heart">♡</span>
+            </button>
+        </div>
+    </div>
+
+    <p id = "player-error"></p>
+</form>
+
+<!-- loading message -->
+<p id = "loading-msg" hidden>
+    loading cheyauna's cozy corner
+</p>
+
+<!-- game will be hidden until setup is complete -->
+<div id = "game-screen" hidden>
+
+    <div id = "no-energy-msg"></div>
+    <div id = "board-full-msg"></div>
+
+    <div class = "grid-container"></div>
+
+    <div class = "resources"></div>
+
+    <div class = "bottom-controls">
+
+        <iframe
+            class="spotify-embed"
+            src="https://open.spotify.com/embed/playlist/2koBrr8dBzeCNkuWOIYAsq?utm_source=generator"
+            height="152"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture">
+        </iframe>
+
+        <button id = "export-collection" type = "button">
+            export collection
+        </button>
+
+    </div>
+
+</div>
+
+{% endblock %}

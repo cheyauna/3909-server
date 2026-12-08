@@ -3,15 +3,34 @@
 */
 
 const express = require("express");
+const nunjucks = require("nunjucks");
 const app = express();
 const PORT = process.env.PORT || 3000;
 const path = require('path'); //used to serve static files
+
+//configure nunjucks
+nunjucks.configure("views", {
+    autoescape: true,
+    express: app
+});
+
+app.set("view engine", "njk");
 
 //serve static files, links html, css
 app.use(express.static(path.join(__dirname, 'public')));
 
 //JSON parsing middleware
 app.use(express.json());
+
+//displays the game using nunjucks template
+//sends the info to game.njk
+app.get("/", (req, res) => {
+    res.render("game.njk", {
+        playerName: null,
+        collections: ["matcha"]
+    });
+});
+
 
 const games = {};
 
@@ -63,7 +82,7 @@ function createGame(name, collection){
 //http get requests
 app.get('/api/getName', (req, res) => {
     res.set('Access-Control-Allow-Origin', '*');
-    res.json({name: 'WACS'});
+    res.json({name: 'cozy corner'});
 });
 
 //http get request

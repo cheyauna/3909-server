@@ -1,70 +1,68 @@
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 
 /*
-* A cream background, soft green accents,
-* and rounded cells would suit your cozy café theme.
-* colour palette
-* cream colour - #FEFBEA
-* cream green - #B6D7A8
-* moss green - #8A9A5B
-* soft sage - #9CAF88
-* grey toned sage - #9CAF88
-* cream pink - #FFE3EB
-* blush pink - #FF7782
-* dusty rose - #DCA1A1
-* cream purple - #C79FEF
-* eggplant - #614051
-* lavender - #967BB6
-* plum - #673147
-* cream coffee - #C7A07A
-* brown - #734130
+* Cozy Corner colour palette
+* Cream:          #FEF8E8
+* Strawberry pink:#F5C6D6
+* Lavender:       #DCC9F2
+* Matcha sage:    #C8DCC5
+* Dusty mauve:    #8B6F7D
+* Olive sage:     #6F8065
+* Peach blush:    #E9B5A7
+* Soft espresso:  #51464F
+♡ ♥ ღ ❤ ෆ ୨୧
 */
+:root {
+    /* Backgrounds */
+    --cream: #FEF8E8;
+    --strawberry-pink: #F5C6D6;
+    --lavender: #DCC9F2;
+    --matcha-sage: #C8DCC5;
 
-
+    /* Text and accents */
+    --dusty-mauve: #8B6F7D;
+    --olive-sage: #6F8065;
+    --peach-blush: #E9B5A7;
+    --soft-espresso: #51464F;
+}
 body{
-    background-color: #FEFBEA;
+    background-color: var(--cream);
+    color: var(--dusty-mauve)
     margin: 0;
     padding: 20px 12px;
 }
 /*
-* "cozy corner" styling
+* "cozy corner" title
 */
 .CC{
     text-align: center;
-        color: green;
+        color: var(--dusty-mauve);
         font-family: 'Press Start 2P', monospace;
-
-        /* 3. CRITICAL: Use multiples of the native grid size (usually 8px) */
         font-size: clamp(20px, 5vw, 50px);
         line-height: 1.5;
 }
-
 /*
 * welcome message styling
 */
 #welcome{
     text-align: center;
-    color: green;
+    color: var(--dusty-mauve);
     font-family: 'Press Start 2P', monospace;
-
-    /* 3. CRITICAL: Use multiples of the native grid size (usually 8px) */
     font-size: clamp(10px, 2.5vw, 20px);
     line-height: 1.5;
 }
-
 /*
 * grid styling
 */
 .grid-container{
     display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        grid-template-rows: repeat(4, minmax(0, 1fr));
-        width: min(400px, 90vw);
-        aspect-ratio: 1 / 1;
-        gap: 8px;
-      margin: 0 auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    width: min(400px, 90vw);
+    aspect-ratio: 1 / 1;
+    gap: 8px;
+    margin: 0 auto;
 }
-
 /*
 * grid box styling
 */
@@ -74,8 +72,8 @@ body{
     align-items: center;
     min-width: 0;
     min-height: 0;
-    background-color: pink;
-    color: white;
+    background-color: #F5C6D6;
+    color: #51464F;
     font-size: 1.2rem;
     border: 2px solid transparent;
     border-radius: 12px;
@@ -83,25 +81,22 @@ body{
     cursor: pointer;
     transition: background-color 0.15s ease, transform 0.15s ease;
 }
-
 /*
 * hovering over grid box styling
 */
 .grid-item:hover{
-    background-color: #FFE3EB;
-        transform: scale(1.03);
+    background-color: #E9B5A7;
+    transform: scale(1.03);
 }
-
 /*
 * grid box selected styling
 */
 .grid-item.selected,
 .grid-item.selected:hover{
-    background-color: #c5e1c5;
-        border: 2px solid #6b9b72;
-        box-shadow: 0 0 8px rgba(107, 155, 114, 0.4);
+    background-color: #C8DCC5;
+    border: 2px solid #6F8065;
+    box-shadow: 0 0 8px rgba(107, 155, 114, 0.4);
 }
-
 /*
 * generator box styling
 */
@@ -111,8 +106,8 @@ body{
     align-items: center;
     min-width: 0;
     min-height: 0;
-    background-color: pink;
-    color: white;
+    color: #51464F;
+    background-color: #F5C6D6;
     font-size: 1.2rem;
     border: 2px solid transparent;
     border-radius: 12px;
@@ -120,15 +115,13 @@ body{
     cursor: pointer;
     transition: background-color 0.15s ease, transform 0.15s ease;
 }
-
 /*
 * hovering over generator box styling
 */
 .grid-item-generator:hover{
-    background-color: #FFE3EB;
-        transform: scale(1.03);
+    background-color: #E9B5A7;
+    transform: scale(1.03);
 }
-
 /*
 * player, energy, money flexbox
 */
@@ -137,33 +130,37 @@ body{
     align-items: center;
     justify-content: center;
 }
-
+/*
+*player styling
+*/
 .player{
-    color: #734130;
+    color: #8B6F7D;
     font-family: 'Press Start 2P', monospace;
     font-size: clamp(12px, 2vw, 18px);
     margin: 20px;
     padding: 20px;
 
 }
-
+/*
+*energy styling
+*/
 .energy{
-    color: #734130;
+    color: #8B6F7D;
     font-family: 'Press Start 2P', monospace;
     font-size: clamp(12px, 2vw, 18px);
     margin: 20px;
     padding: 20px;
 }
-
+/*
+*money styling
+*/
 .money{
-    color: #734130;
+    color: #8B6F7D;
     font-family: 'Press Start 2P', monospace;
     font-size: clamp(12px, 2vw, 18px);
     margin: 20px;
     padding: 20px;
 }
-
-
 
 /*
 * error message styling
@@ -175,58 +172,167 @@ body{
     top: 20px;
     left: 50%;
     transform: translateX(-50%);
-    background-color: #FFE3EB;
-    color: #5A3040;
+    background-color: #F5C6D6;
+    color: #551464F;
     padding: 12px 20px;
-    boarder-radius: 12px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0,15);
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(81, 70, 79, 0.15);
     z-index: 1000;
 }
 #no-energy-msg.show,
 #board-full-msg.show{
     display: block;
 }
-
+/*
+* loading message styling
+*/
 #loading-msg {
-color: black;
-background-color: white;
-font-size: 24px;
-padding: 20px;
-text-align: center;
-}
-/*.itemContainer{
-    background-color: pink;
-    border: 1px solid black;
-    padding: 10px;
-    font-size: 30px;
-    text-align: center;
-
-}
-
-/*.itemContainer{
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
-    align-items: center;
+    color: #51464F;
+    background-color: #FEF8E8;
+    font-size: 24px;
     padding: 20px;
-    border: 2px solid black;
-    border-radius: 10px;
-    background-color: pink;
-    margin-bottom: 10px;
-    width: 20%;
-}
-.itemContainer h2{
     text-align: center;
-    color: green;
-    font-size: 24px;
-    margin-bottom: 10px;
 }
 
-.itemContainer p{
-    text-align: center;
-    color: green;
-    font-size: 24px;
-    margin-bottom: 10px;
+.bottom-controls {
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: flex-end;
+        gap: 25px;
+        width: 100%;
+        box-sizing: border-box;
+        margin: 30px 0;
+}
+.spotify-embed {
+    display: block;
+    flex: 0 1 400px;
+    width: 400px;
+    max-width: 400px;
+    min-width: 0;
+    height: 152px;
+    border: none;
+    border-radius: 12px;
 }
 
+/*
+*export button styling
+*/
+#export-collection {
+        position: static;
+        flex: 0 1 300px;
+        width: 300px;
+        min-width: 0;
+        margin: 0;
+        align-self: flex-end;
+        padding: 12px 16px;
+        box-sizing: border-box;
+
+        color: #51464F;
+        background-color: #DCC9F2;
+        font-family: 'Press Start 2P', monospace;
+        font-size: 10px;
+        text-align: center;
+        border: 2px solid #8B6F7D;
+        border-radius: 10px;
+        cursor: pointer;
+}
+#export-collection:active{
+    background-color: #DCC9F2;
+    box-shadow: 5px 5px 0px #000000;
+}
+#export-collection:hover{
+    background-color: #C8DCC5;
+}
+/*
+*styling for the form at the beginning
+*/
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 600px;
+    text-align: center;
+}
+#player-form label {
+    display: block;
+    margin-bottom: 4px;
+    line-height: 1.5;
+}
+
+#player-name{
+    text-align: center;
+    background-color: #FFFFFF;
+    border: 2px solid var(--lavender)
+        color: var(--soft-espresso);
+        font-family: 'Press Start 2P', monospace;
+}
+
+#player-form{
+    text-align: center;
+    color: #8B6F7D;
+    font-family: 'Press Start 2P', monospace;
+        width: min(90%, 850px);
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 25px;
+}
+
+/* Start game button */
+#player-form button[type="submit"] {
+    background-color: var(--strawberry-pink);
+    color: var(--soft-espresso);
+    border: 2px solid var(--peach-blush);
+    border-radius: 14px;
+    box-shadow: 0 5px 0 var var(--peach-blush)
+    padding: 14px 20px;
+    font: inherit;
+    cursor: pointer;
+    font-size: 14px;
+    letter-spacing: 1px;
+    transition: background 0.2s, transform 0.2s;
+        margin-top: 8px;
+        min-width: 260px;
+        padding: 16px 28px;
+        font-size: 18px;
+}
+/* Hover effect */
+#player-form button[type="submit"]:hover {
+    background-color: var(--peach-blush);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 0 var(--dusty-mauve)
+}
+/* Pressed effect */
+#player-form button[type="submit"]:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--dusty-mauve);
+}
+#starting-collection {
+    background-color: var(--lavender);
+    color: var(--soft-espresso);
+    border: 2px solid #B9A0D7;
+    border-radius: 14px;
+    padding: 12px;
+    font: inherit;
+}
+
+/*
+*helps make bottom controls compatible on mobile
+*/
+@media (max-width: 600px) {
+    .bottom-controls {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .spotify-embed,
+    #export-collection {
+        width: 100%;
+        max-width: 400px;
+        flex: none;
+    }
+}
 

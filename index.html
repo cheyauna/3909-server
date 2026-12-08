@@ -5,7 +5,7 @@
     <script src="script.js" defer></script>
     <meta charset="UTF-8">
     <title>cozy corner</title>
-    <link rel="icon" type="image/jpeg" href="/cozyicon.jpeg">
+    <link rel="icon" type="image/jpeg" href="/favicon.png">
 </head>
 <body>
     <div class="header">
@@ -13,6 +13,7 @@
         <p id="welcome">welcome to cheyauna's cozy corner</p>
     </div>
     <form id = "player-form">
+        <div class = "form-group">
         <label for="player-name">Player name:</label>
         <input
                 type = "text"
@@ -21,12 +22,19 @@
                 placeholder = "enter your name"
                 required
         >
-        <label for = "start-collection">Favourite starting collection:</label>
-        <select id = "starting-collection" name = "collection" required>
+        </div>
+        <div class = "form-group">
+        <label for = "start-collection">choose your starting collection:</label>
+        <div class = "collection-row">
+            <select id = "starting-collection" name = "collection" required>
             <option value = "">choose a collection</option>
             <option value = "matcha">matcha</option>
         </select>
-        <button type = "submit">start game</button>
+        <button type = "submit"><span class="button-heart">♡</span>
+            <span>start game</span>
+            <span class="button-heart">♡</span></button>
+        </div>
+        </div>
         <p id = "player-error"></p>
     </form>
     <!-- loading msg -->
@@ -37,10 +45,16 @@
         <div id = "no-energy-msg"></div>
         <div id = "board-full-msg"></div>
         <div class = "grid-container"></div>
-        <div id ="export-collection" type = "button">export collection</div>
-        <div class = resources></div>`
-        <iframe data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/2koBrr8dBzeCNkuWOIYAsq?utm_source=generator&si=47723bd0d24247b4" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>    </div>
 
+        <div class = resources></div>`
+        <div class="bottom-controls">
+            <iframe class="spotify-embed"
+                    src="https://open.spotify.com/embed/playlist/2koBrr8dBzeCNkuWOIYAsq?utm_source=generator&si=47723bd0d24247b4"
+                    height="152"
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture">
+            </iframe>
+            <button id="export-collection" type="button">export collection</button>
+        </div>
 </body>
 </html>
 
