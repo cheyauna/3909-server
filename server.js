@@ -60,27 +60,8 @@ app.get("/", (req, res) => {
     });
 });
 
-//configure nunjucks
-nunjucks.configure("views", {
-    autoescape: true,
-    express: app
-});
-
-app.set("view engine", "njk");
-
 //serve static files, links html, css
 app.use(express.static(path.join(__dirname, 'public')));
-
-
-//displays the game using nunjucks template
-//sends the info to game.njk
-app.get("/", (req, res) => {
-    res.render("game.njk", {
-        playerName: null,
-        collections: ["matcha"]
-    });
-});
-
 
 const games = {};
 

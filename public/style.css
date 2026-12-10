@@ -189,25 +189,34 @@ body {
     min-width: 0;
     margin: 0;
     align-self: flex-end;
-    padding: 12px 16px;
     box-sizing: border-box;
+
+    background-color: var(--strawberry-pink);
     color: var(--soft-espresso);
-    background-color: var(--lavender);
+    border: 2px solid var(--peach-blush);
+    border-radius: 14px;
+    box-shadow: 0 5px 0 var(--peach-blush);
+    padding: 16px 28px;
+
     font-family: 'Press Start 2P', monospace;
-    font-size: 10px;
-    text-align: center;
-    border: 2px solid var(--dusty-mauve);
-    border-radius: 10px;
     cursor: pointer;
-    transition: background-color 0.2s, transform 0.2s;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-align: center;
+
+    transition: background 0.2s, transform 0.2s;
+    margin-top: 8px;
 }
 
 #export-collection:hover {
-    background-color: var(--matcha-sage);
+    background-color: var(--peach-blush);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 0 var(--dusty-mauve);
 }
 
 #export-collection:active {
-    box-shadow: 5px 5px 0 #000000;
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--dusty-mauve);
 }
 
 /* Shared form styling */
@@ -393,3 +402,4 @@ body {
         flex: none;
     }
 }
+
