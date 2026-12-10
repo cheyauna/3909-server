@@ -17,51 +17,100 @@
     {% endif %}
 </div>
 
-<form id = "player-form">
-    <div class = "form-group">
-        <label for = "player-name">player name:</label>
+<!-- login form -->
+<div id = "login-section">
+    <h2>welcome back!</h2>
+    <form id = "login-form">
+        <div class = "form-group">
+            <label for = "login-name">player name:</label>
+            <input
+                type = "text"
+                id = "login-name"
+                name = "name"
+                placeholder = "enter you name"
+                required
+            >
+        </div>
 
-        <input
-            type = "text"
-            id = "player-name"
-            name = "name"
-            placeholder = "enter your name"
-            required
-        >
-    </div>
+        <div class = "form-group">
+            <label for = "login-password">password:</label>
+            <input
+                type = "password"
+                id = "login-password"
+                name = "password"
+                placeholder = "enter your password"
+                required
+            >
+        </div>
 
-    <div class = "form-group">
-        <label for = "starting-collection">
-            choose your starting collection:
-        </label>
+        <button type = "submit">♡login♡</button>
+        <p id = "login-error"></p>
+    </form>
 
-        <div class = "collection-row">
+    <p>new player?</p>
+    <button type = "button" id = "show-register">
+        ♡create an account♡
+    </button>
+</div>
+
+<!-- registration form -->
+<div id = "register-section" hidden>
+    <h2>join cozy corner!</h2>
+
+    <form id = "register-form">
+        <div class = "form-group">
+            <label for = "register-name">player name:</label>
+            <input
+                type = "text"
+                id = "register-name"
+                name = "name"
+                placeholder = "choose a player name"
+                required
+            >
+        </div>
+
+        <div class = "form-group">
+            <label for = "register-password">password:</label>
+            <input
+                type = "password"
+                id = "register-password"
+                name = "password"
+                placeholder = "create a password"
+                required
+            >
+        </div>
+
+        <div class = "form-group">
+            <label for = "starting-collection">
+                choose your starting collection:
+            </label>
+
             <select id = "starting-collection" name = "collection" required>
                 <option value = "">choose a collection</option>
 
-                <!-- logic control - for loop -->
                 {% for collection in collections %}
                     <option value = "{{ collection }}">
                         {{ collection }}
                     </option>
                 {% endfor %}
             </select>
-
-            <button type = "submit">
-                <span class = "button-heart">♡</span>
-                <span>start game</span>
-                <span class = "button-heart">♡</span>
-            </button>
         </div>
-    </div>
 
-    <p id = "player-error"></p>
-</form>
+        <button type = "submit">♡register♡</button>
+        <p id = "register-error"></p>
+    </form>
+
+    <p>already have an account?</p>
+    <button type = "button" id = "show-login">
+        back to login
+    </button>
+</div>
 
 <!-- loading message -->
 <p id = "loading-msg" hidden>
     loading cheyauna's cozy corner
 </p>
+<p id="player-error"></p>
 
 <!-- game will be hidden until setup is complete -->
 <div id = "game-screen" hidden>
@@ -71,7 +120,11 @@
 
     <div class = "grid-container"></div>
 
-    <div class = "resources"></div>
+    <div class = "resources">
+        <button id = "logout-button" type = "button">
+        log out
+        </button>
+    </div>
 
     <div class = "bottom-controls">
 

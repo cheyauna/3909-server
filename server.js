@@ -2,11 +2,63 @@
 * handles updates and game state
 */
 
+require("dotenv").config();
+
 const express = require("express");
 const nunjucks = require("nunjucks");
 const app = express();
 const PORT = process.env.PORT || 3000;
 const path = require('path'); //used to serve static files
+const mongoose = require("mongoose");
+const Game = require("./models/Game");
+const User = require("./models/User");
+const session = require("express-session");
+const bcrypt = require("bcryptjs");
+
+//configure nunjucks
+nunjucks.configure("views", {
+    autoescape: true,
+    express: app
+});
+
+app.set("view engine", "njk");
+
+//session middleware
+//configure player session
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie:{
+        httpOnly: true,
+        maxAge: 1000*60*60, //one hr
+        secure: false,
+        sameSite: 'lax'
+    }
+}));
+
+//JSON parsing middleware
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+//displays the game using nunjucks template
+//sends the info to game.njk
+app.get("/", (req, res) => {
+
+    //check if player is logged in
+    if (!req.session.playerName) {
+        return res.render("game.njk", {
+            playerName: null,
+            collections: ["matcha"]
+        });
+    }
+
+    //player is logged in
+    res.render("game.njk", {
+        playerName: req.session.playerName,
+        collections: ["matcha"]
+    });
+});
 
 //configure nunjucks
 nunjucks.configure("views", {
@@ -19,8 +71,6 @@ app.set("view engine", "njk");
 //serve static files, links html, css
 app.use(express.static(path.join(__dirname, 'public')));
 
-//JSON parsing middleware
-app.use(express.json());
 
 //displays the game using nunjucks template
 //sends the info to game.njk
@@ -58,25 +108,212 @@ function createGame(name, collection){
     return game;
 }
 
+//searched MongoDB for a game belonging to that player, if not found it will create a new
+async function saveGame(game){
+    const{
+        _id,
+        __v,
+        createdAt,
+        updatedAt,
+        ...gameData
+    } = game;
 
+    await Game.findOneAndUpdate(
+        {"player.name" : game.player.name},
+        {$set : gameData},
+        {
+            upsert: true,
+            returnDocument: 'after',
+            runValidators: true
+        }
+    );
+}
 
-//initial game setup
-//const appState = {
-//    energy: 100,
-//    money: 0,
-//    cell_contents: Array.from({length: 4}, () =>
-//        Array(4).fill(null)
-//    ),
-//    player: null,
-//    collections: {
-//        matcha: []
-//    }
-//};
-//placing the generator
-//appState.cell_contents[3][3] = {
-//    type: "generator",
-//    level: 0
-//}
+//loads an existing game or creates a new one
+async function loadOrCreateGame(username, collection){
+    const savedGame = await Game.findOne({
+        "player.name": username
+    });
+
+    //restore an existing game
+    if(savedGame){
+        return savedGame.toObject();
+    }
+
+    //create a new game if one doesnt exist
+    const game = createGame(username, collection);
+
+    await saveGame(game);
+
+    return game;
+}
+
+//creates a new session after successful authentication
+function establishSession(req, res, username, statusCode, next){
+    req.session.regenerate((error) => {
+        if(error){
+            return next(error);
+        }
+        req.session.playerName = username;
+        req.session.save((saveError) => {
+            if(saveError){
+                return next(saveError);
+            }
+
+            return res.status(statusCode).json({
+                name: username
+            });
+        });
+    });
+}
+
+//registers a new player
+app.post("/api/register", async(req, res, next) => {
+    try{
+        const{name, password, collection} = req.body || {};
+
+        //normalize user
+        const username = typeof name === "string"
+            ? name.trim().toLowerCase()
+            : "";
+
+        //validate user
+        if(!/^[a-z0-9_-]{3,20}$/.test(username)){
+            return res.status(400).json({
+                error: "username must be 3-20 characters and contain only letters, numbers, underscores, or hyphens"
+            });
+        }
+
+        //validate pass
+        if(
+            typeof password !== "string" ||
+                password.length < 8 ||
+                password.length > 72
+        ) {
+            return res.status(400).json({
+                error: "password must be between 8 and 72 characters"
+            });
+        }
+
+        //validate collection
+        if(collection !== "matcha"){
+            return res.status(400).json({
+                error: "invalid starting collection"
+            });
+        }
+
+        //checks if user exists
+        const existingUser = await User.findOne({
+            username: username
+        });
+
+        if(existingUser){
+            return res.status(409).json({
+                error: "that username is already taken"
+            });
+        }
+
+        //hash pass before saving
+        const passwordHash = await bcrypt.hash(password, 12);
+
+        //create user acc
+        await User.create({
+            username: username,
+            passwordHash: passwordHash
+        });
+
+        //load or create player's game
+        const game = await loadOrCreateGame(username, collection);
+
+        //store game in memory cache
+        games[username] = game;
+
+        //start authenticated session
+        establishSession(req, res, username, 201, next);
+    } catch(error){
+        //handles duplicate username errors
+        if(error.code == 11000){
+            return res.status(409).json({
+                error: "that username is already taken"
+            });
+        }
+        next(error);
+    }
+});
+
+//log in an existing player
+app.post("/api/login", async (req, res, next) => {
+    try{
+        const{name, password} = req.body || {};
+
+        const username = typeof name === "string"
+            ? name.trim().toLowerCase()
+            : "";
+
+        //check if user and pass are provided
+        if(
+            !username ||
+            typeof password !== "string" ||
+            password.length === 0){
+                return res.status(400).json({
+                    error: "please enter your username and password"
+                });
+            }
+
+            //find acc in MongoDB
+            const user = await User.findOne({
+                username: username
+            });
+
+            //check if acc exists
+            if(!user){
+                return res.status(401).json({
+                    error: "incorrect username or password"
+                });
+            }
+
+            //compare entered pass w stored hash
+            const passwordMatches = await bcrypt.compare(
+                password,
+                user.passwordHash
+            );
+
+            if(!passwordMatches){
+                return res.status(401).json({
+                    error: "incorrect username or password"
+                });
+            }
+
+            //restore player's existing game
+            const game = await loadOrCreateGame(username, "matcha");
+
+            //store game in memory cache
+            games[username] = game;
+
+            //start authenticated session
+            establishSession(req, res, username, 200, next);
+
+    } catch (error){
+        next(error);
+    }
+});
+
+//handles user logout
+app.post("/api/logout", (req, res, next) => {
+    req.session.destroy((error) => {
+        if(error){
+            return next(error);
+        }
+
+        res.clearCookie("connect.sid", {
+            path: "/"
+        });
+
+        res.status(200).json({
+            message: "logged out successfully"
+        });
+    });
+});
 
 //route parameters
 //http get requests
@@ -92,22 +329,61 @@ app.get('/api/getImage', (req, res) => {
 });
 
 //browser asks to get info from this address
-app.get('/api/state', (req, res) => {
-    const name = req.query.name;
-    const game = games[name];
 
-    if(!game){
-        return res.status(404).json({error: "player not found"});
+app.get('/api/state', async (req, res, next) => {
+    try {
+        const name = req.session.playerName;
+
+        console.log("STATE - Session ID:", req.sessionID);
+        console.log("STATE - Player name:", name);
+
+        // Check if user is logged in
+        if (!name) {
+            return res.status(401).json({
+                error: "please log in first"
+            });
+        }
+
+        // Find the player's saved game
+        let game = games[name];
+
+        if (!game) {
+            const savedGame = await Game.findOne({
+                "player.name": name
+            });
+            console.log("MongoDB result:", savedGame);
+
+            if (!savedGame) {
+                return res.status(404).json({
+                    error: "game not found"
+                });
+            }
+
+            game = savedGame.toObject();
+            games[name] = game;
+
+console.log("Game successfully loaded:", games[name]);
+        }
+
+        // Return the game state
+        return res.status(200).json(game);
+
+    } catch (error) {
+        next(error);
     }
-    res.json(game); //sends app state object to browser as JSON
 });
+
 
 //browser asks the server to do something that changes data
 //server receives the request to generate new item
-app.post('/api/generate', (req, res) => {
-    const name = req.body.name;
+app.post('/api/generate', async (req, res) => {
+    const name = req.session.playerName;
     const game = games[name];
-
+    if (!name) {
+        return res.status(401).json({
+            error: "please log in first"
+        });
+    }
     if(!game){
         return res.status(404).json({error: "player not found"});
     }
@@ -135,20 +411,33 @@ app.post('/api/generate', (req, res) => {
             return res.status(400).json({error : "your board is full!"})
         }
 
+    //after successful update, save
+    await saveGame(game);
+
     return res.status(200).json(game);
 
 });
 
 //merge items
-app.post('/api/merge', (req, res) => {
+app.post('/api/merge', async (req, res) => {
 console.log("MERGE ROUTE STARTED", req.body);
-    const { name, cell1, cell2 } = req.body || {};
+
+    //gets player from login session
+    const name = req.session.playerName;
+
+    const { cell1, cell2 } = req.body || {};
     const game = games[name];
     console.log("Player name:", name);
     console.log("Game found:", !!game);
 
     console.log("Merge request:", { name, cell1, cell2 });
     console.log("Game exists:", !!game);
+
+    if (!name) {
+        return res.status(401).json({
+            error: "please log in first"
+        });
+    }
 
     if (!game) {
         return res.status(404).json({
@@ -263,41 +552,87 @@ console.log("Cell 2:", cell2, "Item 2:", item2);
     // Reward the player
     game.money += 10;
 
+    //after successful update, save
+    await saveGame(game);
+
     return res.status(200).json(game);
 });
 
 //player set up info
 //parses incoming JSON request bodies, req.body lets the route access the submitted info
-app.post('/api/player', (req, res) => {
-    const playerName = typeof req.body.name == "string" ? req.body.name.trim() : ""; //gets players name from request
-    const collection = req.body.collection; //gets collection request from player
 
-        // Validate the username
-        if (!playerName) {
-            return res.status(400).json({
-                error: "please enter a username"
-            });
-        }
+//app.post('/api/player', async (req, res, next) => {
+//    try {
+//        const playerName = typeof req.body.name === "string"
+//            ? req.body.name.trim()
+//            : "";
+//
+//        const collection = req.body.collection;
+//
+//        // Validate the username
+//        if (!playerName) {
+//            return res.status(400).json({
+//                error: "please enter a username"
+//            });
+//        }
+//
+//        // Validate the starting collection
+//        if (!Object.hasOwn({ matcha: true }, collection)) {
+//            return res.status(400).json({
+//                error: "please choose a valid starting collection"
+//            });
+//        }
+//
+//        // Check whether this player already exists
+//        const existingGame = await Game.findOne({
+//            "player.name": playerName
+//        });
+//
+//        if (existingGame) {
+//            // Load existing game
+//            games[playerName] = existingGame.toObject();
+//        } else {
+//            // Create a new game
+//            games[playerName] = createGame(playerName, collection);
+//        }
+//
+//        // Save game to MongoDB
+//        await saveGame(games[playerName]);
+//
+//        // Store player info in the session
+//        req.session.playerName = playerName;
+//
+//        console.log("LOGIN - Session ID:", req.sessionID);
+//        console.log("LOGIN - Player name:", req.session.playerName);
+//
+//        // Save session before responding
+//        req.session.save((error) => {
+//            if (error) {
+//                return next(error);
+//            }
+//
+//            console.log("LOGIN - Session saved:", req.sessionID);
+//
+//            // Return player's info
+//            return res.status(200).json(games[playerName].player);
+//        });
+//
+//    } catch (error) {
+//        next(error);
+//    }
+//});
 
-        // Validate the starting collection
-        if (!Object.hasOwn({ matcha: true }, collection)) {
-            return res.status(400).json({
-                error: "please choose a valid starting collection"
-            });
-        }
-
-        // Create a game only if this player does not already exist
-        if (!Object.hasOwn(games, playerName)) {
-            games[playerName] = createGame(playerName, collection);
-        }
-
-        // Return the correct player's information
-        return res.status(200).json(games[playerName].player);
-});
 
 //category collection info
 app.get('/api/collections/:category', (req, res) => {
-    const name = req.query.name;
+    const name = req.session.playerName;
+
+    if (!name) {
+        return res.status(401).json({
+            error: "please log in first"
+        });
+    }
+
     const game = games[name];
     if(!game){
         return res.status(404).json({error: "player not found"});
@@ -310,20 +645,40 @@ app.get('/api/collections/:category', (req, res) => {
         return res.status(404).json({error: "collection not found"});
     }
 
-    if(level!= undefined){
+    if (level !== undefined) {
         const levelNum = Number(level);
-        return res.json(collection.filter(item => item === Number(level)));
-        if(!Number.isInteger(levelNumber) || levelNumber < 1 || levelNumber > 3)
-            return res.status(400).json({error: "invalid level. please chose a level from 1-3."})
+
+        if (!Number.isInteger(levelNum) ||
+            levelNum < 1 || levelNum > 3) {
+            return res.status(400).json({
+                error: "invalid level. please choose a level from 1-3."
+            });
+        }
+
+        return res.json(
+            collection.filter(item => item === levelNum)
+        );
     }
     res.json(collection);
 });
 
 //export collection
 app.get('/api/export', (req, res) => {
-    const name = req.query.name;
+    const name = req.session.playerName;
+
+    if (!name) {
+        return res.status(401).json({
+            error: "please log in first"
+        });
+    }
+
     const game = games[name];
-    if(!game){return res.status(404).json({error: "player not found"});}
+
+    if (!game) {
+        return res.status(404).json({
+            error: "player not found"
+        });
+    }
 
     const collectionProgress = {};
 
@@ -401,9 +756,19 @@ console.error("server error:", err)
 //res - used to send a response
 //next - prints diagnostic info in server terminal
 
+async function startServer(){
+    try{
+        await mongoose.connect(process.env.MONGO_URI);
 
+        console.log("connected to MongoDB");
 
+        app.listen(PORT, () => {
+            console.log(`server running on port ${PORT}`);
+        });
+    } catch(error){
+        console.error("unable to connect to MongoDB:", error);
+        process.exit(1);
+    }
+}
 
-app.listen(PORT, () => {
-    console.log(`Server is running at http://localhost:${PORT}`);
-});
+startServer();

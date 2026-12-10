@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 
 /*
@@ -10,51 +11,46 @@
 * Olive sage:     #6F8065
 * Peach blush:    #E9B5A7
 * Soft espresso:  #51464F
-♡ ♥ ღ ❤ ෆ ୨୧
 */
+
 :root {
-    /* Backgrounds */
     --cream: #FEF8E8;
     --strawberry-pink: #F5C6D6;
     --lavender: #DCC9F2;
     --matcha-sage: #C8DCC5;
-
-    /* Text and accents */
     --dusty-mauve: #8B6F7D;
     --olive-sage: #6F8065;
     --peach-blush: #E9B5A7;
     --soft-espresso: #51464F;
 }
-body{
+
+body {
     background-color: var(--cream);
-    color: var(--dusty-mauve)
+    color: var(--dusty-mauve);
     margin: 0;
     padding: 20px 12px;
 }
-/*
-* "cozy corner" title
-*/
-.CC{
+
+/* Cozy Corner title */
+.CC {
     text-align: center;
-        color: var(--dusty-mauve);
-        font-family: 'Press Start 2P', monospace;
-        font-size: clamp(20px, 5vw, 50px);
-        line-height: 1.5;
+    color: var(--dusty-mauve);
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(20px, 5vw, 50px);
+    line-height: 1.5;
 }
-/*
-* welcome message styling
-*/
-#welcome{
+
+/* Welcome message */
+#welcome {
     text-align: center;
     color: var(--dusty-mauve);
     font-family: 'Press Start 2P', monospace;
     font-size: clamp(10px, 2.5vw, 20px);
     line-height: 1.5;
 }
-/*
-* grid styling
-*/
-.grid-container{
+
+/* Game grid */
+.grid-container {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: repeat(4, minmax(0, 1fr));
@@ -63,17 +59,16 @@ body{
     gap: 8px;
     margin: 0 auto;
 }
-/*
-* grid box styling
-*/
-.grid-item{
+
+/* Grid boxes */
+.grid-item {
     display: flex;
     justify-content: center;
     align-items: center;
     min-width: 0;
     min-height: 0;
-    background-color: #F5C6D6;
-    color: #51464F;
+    background-color: var(--strawberry-pink);
+    color: var(--soft-espresso);
     font-size: 1.2rem;
     border: 2px solid transparent;
     border-radius: 12px;
@@ -81,33 +76,28 @@ body{
     cursor: pointer;
     transition: background-color 0.15s ease, transform 0.15s ease;
 }
-/*
-* hovering over grid box styling
-*/
-.grid-item:hover{
-    background-color: #E9B5A7;
+
+.grid-item:hover {
+    background-color: var(--peach-blush);
     transform: scale(1.03);
 }
-/*
-* grid box selected styling
-*/
+
 .grid-item.selected,
-.grid-item.selected:hover{
-    background-color: #C8DCC5;
-    border: 2px solid #6F8065;
+.grid-item.selected:hover {
+    background-color: var(--matcha-sage);
+    border: 2px solid var(--olive-sage);
     box-shadow: 0 0 8px rgba(107, 155, 114, 0.4);
 }
-/*
-* generator box styling
-*/
-.grid-item-generator{
+
+/* Generator box */
+.grid-item-generator {
     display: flex;
     justify-content: center;
     align-items: center;
     min-width: 0;
     min-height: 0;
-    color: #51464F;
-    background-color: #F5C6D6;
+    color: var(--soft-espresso);
+    background-color: var(--strawberry-pink);
     font-size: 1.2rem;
     border: 2px solid transparent;
     border-radius: 12px;
@@ -115,95 +105,71 @@ body{
     cursor: pointer;
     transition: background-color 0.15s ease, transform 0.15s ease;
 }
-/*
-* hovering over generator box styling
-*/
-.grid-item-generator:hover{
-    background-color: #E9B5A7;
+
+.grid-item-generator:hover {
+    background-color: var(--peach-blush);
     transform: scale(1.03);
 }
-/*
-* player, energy, money flexbox
-*/
-.resources{
+
+/* Player, energy, money */
+.resources {
     display: flex;
     align-items: center;
     justify-content: center;
 }
-/*
-*player styling
-*/
-.player{
-    color: #8B6F7D;
-    font-family: 'Press Start 2P', monospace;
-    font-size: clamp(12px, 2vw, 18px);
-    margin: 20px;
-    padding: 20px;
 
-}
-/*
-*energy styling
-*/
-.energy{
-    color: #8B6F7D;
-    font-family: 'Press Start 2P', monospace;
-    font-size: clamp(12px, 2vw, 18px);
-    margin: 20px;
-    padding: 20px;
-}
-/*
-*money styling
-*/
-.money{
-    color: #8B6F7D;
+.player,
+.energy,
+.money {
+    color: var(--dusty-mauve);
     font-family: 'Press Start 2P', monospace;
     font-size: clamp(12px, 2vw, 18px);
     margin: 20px;
     padding: 20px;
 }
 
-/*
-* error message styling
-*/
+/* Error messages */
 #no-energy-msg,
-#board-full-msg{
+#board-full-msg {
     display: none;
     position: fixed;
     top: 20px;
     left: 50%;
     transform: translateX(-50%);
-    background-color: #F5C6D6;
-    color: #551464F;
+    background-color: var(--strawberry-pink);
+    color: var(--soft-espresso);
     padding: 12px 20px;
     border-radius: 12px;
     box-shadow: 0 4px 10px rgba(81, 70, 79, 0.15);
     z-index: 1000;
 }
+
 #no-energy-msg.show,
-#board-full-msg.show{
+#board-full-msg.show {
     display: block;
 }
-/*
-* loading message styling
-*/
+
+/* Loading message */
 #loading-msg {
-    color: #51464F;
-    background-color: #FEF8E8;
+    color: var(--soft-espresso);
+    background-color: var(--cream);
     font-size: 24px;
     padding: 20px;
     text-align: center;
 }
 
+/* Bottom controls */
 .bottom-controls {
-        display: flex;
-        flex-direction: row;
-        justify-content: flex-start;
-        align-items: flex-end;
-        gap: 25px;
-        width: 100%;
-        box-sizing: border-box;
-        margin: 30px 0;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: flex-end;
+    gap: 25px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 30px 0;
 }
+
 .spotify-embed {
     display: block;
     flex: 0 1 400px;
@@ -215,38 +181,36 @@ body{
     border-radius: 12px;
 }
 
-/*
-*export button styling
-*/
+/* Export button */
 #export-collection {
-        position: static;
-        flex: 0 1 300px;
-        width: 300px;
-        min-width: 0;
-        margin: 0;
-        align-self: flex-end;
-        padding: 12px 16px;
-        box-sizing: border-box;
+    position: static;
+    flex: 0 1 300px;
+    width: 300px;
+    min-width: 0;
+    margin: 0;
+    align-self: flex-end;
+    padding: 12px 16px;
+    box-sizing: border-box;
+    color: var(--soft-espresso);
+    background-color: var(--lavender);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    text-align: center;
+    border: 2px solid var(--dusty-mauve);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s;
+}
 
-        color: #51464F;
-        background-color: #DCC9F2;
-        font-family: 'Press Start 2P', monospace;
-        font-size: 10px;
-        text-align: center;
-        border: 2px solid #8B6F7D;
-        border-radius: 10px;
-        cursor: pointer;
+#export-collection:hover {
+    background-color: var(--matcha-sage);
 }
-#export-collection:active{
-    background-color: #DCC9F2;
-    box-shadow: 5px 5px 0px #000000;
+
+#export-collection:active {
+    box-shadow: 5px 5px 0 #000000;
 }
-#export-collection:hover{
-    background-color: #C8DCC5;
-}
-/*
-*styling for the form at the beginning
-*/
+
+/* Shared form styling */
 .form-group {
     display: flex;
     flex-direction: column;
@@ -255,73 +219,167 @@ body{
     max-width: 600px;
     text-align: center;
 }
+
+/* Player form */
 #player-form label {
     display: block;
     margin-bottom: 4px;
     line-height: 1.5;
 }
 
-#player-name{
+#player-name {
     text-align: center;
     background-color: #FFFFFF;
-    border: 2px solid var(--lavender)
-        color: var(--soft-espresso);
-        font-family: 'Press Start 2P', monospace;
-}
-
-#player-form{
-    text-align: center;
-    color: #8B6F7D;
+    border: 2px solid var(--lavender);
+    color: var(--soft-espresso);
     font-family: 'Press Start 2P', monospace;
-        width: min(90%, 850px);
-        margin: 0 auto;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 25px;
 }
 
-/* Start game button */
-#player-form button[type="submit"] {
+#player-form {
+    text-align: center;
+    color: var(--dusty-mauve);
+    font-family: 'Press Start 2P', monospace;
+    width: min(90%, 850px);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 25px;
+}
+
+/* Login and registration labels */
+#login-form label,
+#register-form label {
+    display: block;
+    margin-bottom: 4px;
+    line-height: 1.5;
+}
+
+/* Login and registration inputs */
+#login-name,
+#login-password,
+#register-name,
+#register-password {
+    text-align: center;
+    background-color: #FFFFFF;
+    border: 2px solid var(--lavender);
+    color: var(--soft-espresso);
+    font-family: 'Press Start 2P', monospace;
+    padding: 12px;
+    border-radius: 10px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Login and registration forms */
+#login-form,
+#register-form {
+    text-align: center;
+    color: var(--dusty-mauve);
+    font-family: 'Press Start 2P', monospace;
+    width: min(90%, 850px);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 25px;
+}
+
+#login-section,
+#register-section {
+    text-align: center;
+    color: var(--dusty-mauve);
+    font-family: 'Press Start 2P', monospace;
+}
+
+/* Shared buttons */
+#player-form button[type="submit"],
+#login-form button[type="submit"],
+#register-form button[type="submit"],
+#show-register,
+#show-login {
     background-color: var(--strawberry-pink);
     color: var(--soft-espresso);
     border: 2px solid var(--peach-blush);
     border-radius: 14px;
-    box-shadow: 0 5px 0 var var(--peach-blush)
-    padding: 14px 20px;
-    font: inherit;
+    box-shadow: 0 5px 0 var(--peach-blush);
+    padding: 16px 28px;
+    font-family: 'Press Start 2P', monospace;
     cursor: pointer;
     font-size: 14px;
     letter-spacing: 1px;
     transition: background 0.2s, transform 0.2s;
-        margin-top: 8px;
-        min-width: 260px;
-        padding: 16px 28px;
-        font-size: 18px;
+    margin-top: 8px;
+    min-width: 260px;
 }
-/* Hover effect */
-#player-form button[type="submit"]:hover {
+
+/* Button hover */
+#player-form button[type="submit"]:hover,
+#login-form button[type="submit"]:hover,
+#register-form button[type="submit"]:hover,
+#show-register:hover,
+#show-login:hover {
     background-color: var(--peach-blush);
     transform: translateY(-2px);
-    box-shadow: 0 7px 0 var(--dusty-mauve)
+    box-shadow: 0 7px 0 var(--dusty-mauve);
 }
-/* Pressed effect */
-#player-form button[type="submit"]:active {
+
+/* Button pressed */
+#player-form button[type="submit"]:active,
+#login-form button[type="submit"]:active,
+#register-form button[type="submit"]:active,
+#show-register:active,
+#show-login:active {
     transform: translateY(2px);
     box-shadow: 0 2px 0 var(--dusty-mauve);
 }
+
+/* Starting collection */
 #starting-collection {
     background-color: var(--lavender);
     color: var(--soft-espresso);
     border: 2px solid #B9A0D7;
     border-radius: 14px;
     padding: 12px;
-    font: inherit;
+    font-family: 'Press Start 2P', monospace;
 }
 
-/*
-*helps make bottom controls compatible on mobile
-*/
+/* Login and registration errors */
+#login-error,
+#register-error {
+    color: #B34F65;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Logout button */
+#logout-button {
+    background-color: var(--strawberry-pink);
+    color: var(--soft-espresso);
+    border: 2px solid var(--peach-blush);
+    border-radius: 14px;
+    box-shadow: 0 5px 0 var(--peach-blush);
+    padding: 16px 28px;
+    font-family: 'Press Start 2P', monospace;
+    cursor: pointer;
+    font-size: 12px;
+    letter-spacing: 1px;
+    transition: background 0.2s, transform 0.2s;
+    margin-top: 8px;
+}
+
+#logout-button:hover {
+    background-color: var(--peach-blush);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 0 var(--dusty-mauve);
+}
+
+#logout-button:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--dusty-mauve);
+}
+
+/* Responsive bottom controls */
 @media (max-width: 600px) {
     .bottom-controls {
         flex-direction: column;
@@ -335,4 +393,3 @@ body{
         flex: none;
     }
 }
-

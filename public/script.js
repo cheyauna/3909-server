@@ -9,12 +9,37 @@ let isMerging = false;
 let isLoading = true;
 
 //used for the form
-const playerForm = document.querySelector("#player-form");
-const playerError = document.querySelector("#player-error");
+const loginForm = document.querySelector("#login-form");
+const registerForm = document.querySelector("#register-form")
+
+const loginSection = document.querySelector("#login-section");
+const registerSection = document.querySelector("#register-section");
+
+const logoutButton = document.querySelector("#logout-button");
+
+const loginError = document.querySelector("#login-error");
+const registerError = document.querySelector("#register-error");
+
 const gameScreen = document.querySelector("#game-screen");
 const exportButton = document.querySelector("#export-collection");
 const loadingScreen = document.querySelector("#loading-msg");
 
+
+//const playerForm = document.querySelector("#player-form");
+//const playerError = document.querySelector("#player-error");
+
+
+//switch to registration form
+document.querySelector("#show-register").addEventListener("click", () => {
+    loginSection.hidden = true;
+    registerSection.hidden = false;
+});
+
+//switch back to login form
+document.querySelector("#show-login").addEventListener("click", () => {
+    registerSection.hidden = true;
+    loginSection.hidden = false;
+})
 
 
 //creates a 4x4 grid, with 1 cell being a generator
@@ -109,47 +134,202 @@ gridItems.forEach(item => {
 
 //used for form submission
 //AJAX calls from client -> server using fetch()
-playerForm.addEventListener("submit", async (event) => {
+//playerForm.addEventListener("submit", async (event) => {
+//    event.preventDefault();
+//    playerError.textContent = "";
+//
+//    const name = document.querySelector("#player-name").value;
+//    const collection = document.querySelector("#starting-collection").value;
+//
+//    try{
+//        const response = await fetch("/api/player", {
+//            method: "POST",
+//            headers: {
+//                "Content-Type": "application/json"
+//            },
+//            body: JSON.stringify({
+//                name: name,
+//                collection: collection
+//            })
+//        });
+//        const data = await response.json();
+//
+//        if(!response.ok){
+//            playerError.textContent = data.error || "unable to start the game";
+//            return;
+//        }
+//        //updates displayed username
+//        username = data.name;
+//        newRes.textContent = "👩🏼‍💻" + username;
+//
+//        //hides the form while game state laods
+//        playerForm.hidden = true;
+//        //gameScreen.hidden = false;
+//        await loadState();
+//    }catch(error){
+//        playerError.textContent = "could not connect to the server. please try again";
+//    }
+//
+//});
+
+//handles login submission
+loginForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    playerError.textContent = "";
 
-    const name = document.querySelector("#player-name").value;
-    const collection = document.querySelector("#starting-collection").value;
+    loginError.textContent = "";
 
-    try{
-        const response = await fetch("/api/player", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                name: name,
-                collection: collection
-            })
-        });
-        const data = await response.json();
+    const name = document.querySelector("#login-name").value
+    const password = document.querySelector("#login-password").value;
 
-        if(!response.ok){
-            playerError.textContent = data.error || "unable to start the game";
+    const myAjaxRequest = new XMLHttpRequest();
+
+    myAjaxRequest.addEventListener("load", () => {
+        let data;
+
+        try{
+            data = JSON.parse(myAjaxRequest.responseText);
+        } catch(error){
+            loginError.textContent = "unexpected server response";
             return;
         }
-        //updates displayed username
-        username = data.name;
-        newRes.textContent = "👩🏼‍💻" + username;
 
-        //hides the form while game state laods
-        playerForm.hidden = true;
-        //gameScreen.hidden = false;
-        await loadState();
-    }catch(error){
-        playerError.textContent = "could not connect to the server. please try again";
-    }
+        if(myAjaxRequest.status !== 200){
+            loginError.textContent = data.error || "login failed";
+            return;
+        }
 
+        //login successful
+        username = data.name || name;
+
+        //update welcome message
+        document.querySelector("#welcome").textContent =
+            "welcome back, " + username + "!";
+
+        loginSection.hidden = true;
+        registerSection.hidden = true;
+
+        loadState();
+    });
+    myAjaxRequest.addEventListener("error", () => {
+       loginError.textContent =
+           "could not connect to the server. please try again";
+    });
+
+    myAjaxRequest.open("POST", "/api/login");
+
+    myAjaxRequest.setRequestHeader(
+        "Content-Type",
+        "application/json"
+    );
+
+    myAjaxRequest.withCredentials = true;
+
+    myAjaxRequest.send(JSON.stringify({
+        name: name,
+        password: password
+    }));
+});
+
+//handles registration
+registerForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    registerError.textContent = "";
+
+    const name = document.querySelector("#register-name").value;
+    const password = document.querySelector("#register-password").value;
+    const collection = document.querySelector("#starting-collection").value;
+
+    const myAjaxRequest = new XMLHttpRequest();
+
+    myAjaxRequest.addEventListener("load", () => {
+        let data
+
+        try{
+            data = JSON.parse(myAjaxRequest.responseText);
+        } catch(error){
+            registerError.textContent = "unexpected server response";
+            return;
+        }
+
+        if(myAjaxRequest.status !== 201){
+            registerError.textContent = data.error || "registration failed";
+            return;
+        }
+
+        //successful registration
+        username = data.name || name;
+
+        //update welcome message
+        document.querySelector("#welcome").textContent =
+            "welcome back, " + username + "!";
+
+        loginSection.hidden = true;
+        registerSection.hidden = true;
+
+        loadState();
+    });
+
+    myAjaxRequest.addEventListener("error", () => {
+        registerError.textContent = "could no connect to server";
+    });
+
+    myAjaxRequest.open("POST", "/api/register");
+
+    myAjaxRequest.setRequestHeader(
+        "Content-Type",
+        "application/json"
+    )
+    myAjaxRequest.withCredentials = true;
+
+    myAjaxRequest.send(JSON.stringify({
+        name: name,
+        password: password,
+        collection: collection
+    }));
 });
 
 //used to export data
 exportButton.addEventListener("click", () => {
-    window.location.href = `/api/export?name=${encodeURIComponent(username)}`;
+    window.location.href = "/api/export";
+});
+
+//handles user logout
+logoutButton.addEventListener("click", async () => {
+    try{
+        const response = await fetch("/api/logout", {
+            method: "POST",
+            credentials: "same-origin"
+        });
+
+        const data = await response.json();
+
+        if(!response.ok){
+            throw new Error(data.error || "logout failed");
+        }
+
+        //clear game state
+        gameState = null;
+        selectedCell = null;
+        username = "";
+
+        //remove selected cell styling
+        gridItems.forEach(item => {
+            item.classList.remove("selected");
+        });
+
+        //show login screen
+        gameScreen.hidden = true;
+        registerSection.hidden = true;
+        loginSection.hidden = false;
+
+        //clear login fields
+        document.querySelector("#login-name").value ="";
+        document.querySelector("#login-password").value ="";
+    } catch (error){
+        console.error("logout failed:", error);
+        showMessage("could not llog out. please try again", "#player-error");
+    }
 });
 
 //functions
@@ -179,9 +359,7 @@ async function generateItem(){
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({
-                    name: username
-                })
+                body: JSON.stringify({})
             });
 
             const responseText = await response.text();
@@ -248,8 +426,7 @@ async function mergeItems(row, column){
             'Content-Type' : 'application/json'
         },
         body: JSON.stringify({
-            name: username,
-            cell1 : selectedCell,
+            cell1: selectedCell,
             cell2: {
                 row: row,
                 column: column
@@ -290,42 +467,7 @@ async function mergeItems(row, column){
         isMerging = false;
     }
 }
-//loads state of the game
-async function loadState(){ //lets function wait fro servers response
-isLoading = true;
-    loadingScreen.hidden = false;
 
-    try {
-        const response = await fetch(
-            `/api/state?name=${encodeURIComponent(username)}`
-        );
-
-        if (!response.ok) {
-            throw new Error("Could not load game state.");
-        }
-
-        gameState = await response.json();
-
-        console.log("Game state received:", gameState);
-
-        renderState();
-
-        gameScreen.hidden = false;
-
-    } catch (error) {
-        console.error("Error loading game:", error);
-
-        showMessage(
-            "Could not load the game. Please try again.",
-            "#player-error"
-        );
-
-        playerForm.hidden = false;
-    } finally {
-        loadingScreen.hidden = true;
-        isLoading = false;
-    }
-}
 
 function renderState(){
     energyDisplay.textContent = '⚡️' + gameState.energy;
@@ -339,5 +481,51 @@ function renderState(){
     }
 }
 
+async function loadState(){
+    isLoading = true;
+    loadingScreen.hidden = false;
 
-//loadState();
+    try{
+        const response = await fetch(`/api/state`, {
+            credentials: 'same-origin'
+        });
+
+        //no active session - show login form
+        if(response.status == 401){
+            loginSection.hidden = false;
+            registerSection.hidden = true;
+            gameScreen.hidden = true;
+            return;
+        }
+
+        if(!response.ok){
+            throw new Error("could not load game state");
+        }
+        gameState = await response.json();
+
+        //restore the player's name from the saved game
+        username = gameState.player.name;
+        newRes.textContent = "👩🏼‍" + username;
+
+        console.log("game state received:", gameState);
+
+        renderState();
+
+        loginSection.hidden = true;
+        registerSection.hidden = true;
+        gameScreen.hidden = false;
+
+    } catch(error){
+        console.log("error loading game:", error);
+
+        showMessage("could not load the game :( please try again", "#player-error");
+
+        loginSection.hidden = false;
+    } finally {
+        loadingScreen.hidden = true;
+        isLoading = false;
+    }
+}
+
+//automatically check for an existing session
+loadState();
