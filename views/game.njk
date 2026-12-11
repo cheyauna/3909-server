@@ -2,7 +2,7 @@
 
 {% extends "base.njk" %}
 
-{% block title %}Cheyauna's Cozy Corner{% endblock %}
+{% block title %}{{ username }}'s cozy corner{% endblock %}
 
 {% block content %}
 
@@ -27,6 +27,7 @@
                 type = "text"
                 id = "login-name"
                 name = "name"
+                playerName = "playerName",
                 placeholder = "enter you name"
                 required
             >

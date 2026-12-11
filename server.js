@@ -49,6 +49,7 @@ app.get("/", (req, res) => {
     if (!req.session.playerName) {
         return res.render("game.njk", {
             playerName: null,
+            username: "cheyauna",
             collections: ["matcha"]
         });
     }
@@ -56,6 +57,7 @@ app.get("/", (req, res) => {
     //player is logged in
     res.render("game.njk", {
         playerName: req.session.playerName,
+        username: req.session.playerName,
         collections: ["matcha"]
     });
 });
